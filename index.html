@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101017" />
+    <meta
+      name="description"
+      content="Explore Gid’s interactive portfolio of 3D, motion and visual design in a neon city."
+    />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="preload" href="/art/skyline.webp" as="image" crossorigin />
+    <title>Gid — Interactive portfolio</title>
+  </head>
+  <body data-page="explore">
+    <main>
+      <canvas
+        id="city"
+        aria-label="Interactive city. Move with WASD or arrow keys. Press Space to jump. Drag to look around. Open a screen with G when nearby, or use Works to browse."
+      ></canvas>
+      <div id="fallback" hidden><div class="fallback-image"></div></div>
+      <div class="shade"></div>
+      <header>
+        <a class="brand" data-route="explore" href="/" aria-label="Go to Explore">
+          <h1><span class="name"></span><sup>©</sup> <span class="year"></span></h1>
+          <div class="jp" lang="ja"></div>
+          <div class="role"></div>
+          <div class="tagline"></div>
+        </a>
+        <nav aria-label="Portfolio">
+          <a data-route="explore" data-jp="エクスプロア" href="/">Explore</a>
+          <a data-route="works" data-jp="プロジェクト" href="/works">Works</a>
+          <a data-route="about" data-jp="自己紹介" href="/about">About</a>
+        </nav>
+        <div id="engine" aria-hidden="true"></div>
+      </header>
+      <section id="explore" aria-label="Explore">
+        <div class="controls">
+          <div class="pad">
+            <button data-key="up" aria-label="Move forward"></button>
+            <button data-key="left" aria-label="Move left"></button>
+            <button data-key="down" aria-label="Move backward"></button>
+            <button data-key="right" aria-label="Move right"></button>
+          </div>
+          <button class="hint" id="help" aria-label="Show controls tutorial">Control</button>
+          <button data-key="jump" aria-label="Jump"><span>Space</span></button>
+          <button class="hint" id="jump" tabindex="-1">Jump</button>
+        </div>
+        <button id="near" hidden><kbd>G</kbd><span></span></button>
+      </section>
+      <section id="works" aria-label="Works" hidden>
+        <div class="project" aria-live="polite">
+          <h2></h2>
+          <div class="project-actions">
+            <button class="pill" id="info" aria-expanded="false">Infos</button>
+            <button class="pill" id="view" aria-label="View artwork">Visit</button>
+            <a class="pill" id="visit" target="_blank" rel="noopener noreferrer">Visit</a>
+          </div>
+        </div>
+        <section id="description" aria-label="Project details" hidden>
+          <button id="close-info">[close]</button>
+          <div class="detail-body">
+            <h2></h2>
+            <h3></h3>
+            <p></p>
+            <button class="pill" id="open-art">Visit</button>
+          </div>
+        </section>
+        <div class="prev-next">
+          <button class="arrow left" aria-label="Previous project"></button>
+          <button class="arrow right" aria-label="Next project"></button>
+          <span>Nxt / Prev.</span>
+          <button class="esc">ESC</button><span class="esc-label">Close</span>
+        </div>
+        <div id="rail" aria-label="Select a project"></div>
+      </section>
+      <section id="about" aria-label="About" hidden>
+        <div class="big">
+          <h2 class="name"></h2>
+          <div class="jp" lang="ja"></div>
+        </div>
+        <div class="bio">
+          <div class="english"></div>
+          <div class="translation" lang="ja"></div>
+          <div class="links"></div>
+        </div>
+      </section>
+      <section id="tutorial" aria-label="Controls tutorial" hidden>
+        <div class="demo" aria-hidden="true">
+          <div class="pad">
+            <i data-key="up"></i><i data-key="left"></i><i data-key="down"></i><i data-key="right"></i>
+          </div>
+          <div data-key="jump"><span>Space</span></div>
+        </div>
+        <div class="stick-demo" aria-hidden="true"><i></i><i></i></div>
+        <button class="pill" id="skip">Skip</button>
+      </section>
+      <div id="touch">
+        <div id="stick" role="group" aria-label="Move"><i></i></div>
+        <button id="tap-jump" aria-label="Jump"></button>
+      </div>
+      <button id="sound" aria-label="Enable sound" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
+      <div id="toast" role="status">
+        <div class="icon"></div>
+        <div><b></b><small lang="ja">ノティフィケーション</small><span></span></div>
+      </div>
+      <dialog id="artwork" aria-label="Project artwork">
+        <img alt="" /><button aria-label="Close artwork">×</button>
+      </dialog>
+      <div class="loader" role="status" aria-label="Loading city">
+        <div class="eyes">
+          <i></i><i></i><svg viewBox="0 0 16 6"><path d="M0 1 4 5 8 1 12 5 16 1" /></svg>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
