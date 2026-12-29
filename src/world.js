@@ -13,14 +13,20 @@ const zero = new T.Vector3()
 export async function createWorld(canvas, ui) {
   const scene = new T.Scene()
   scene.background = new T.Color(0x0d0b13)
-  scene.fog = new T.FogExp2(0x151223, 0.006)
-  const camera = new T.PerspectiveCamera(55, 1, 0.09, 260)
+  scene.fog = new T.FogExp2(0x151223, 0.0026)
+  const camera = new T.PerspectiveCamera(55, 1, 0.09, 420)
   camera.rotation.order = 'YXZ'
   const pipeline = createPipeline(canvas, scene, camera)
   const plaza = new T.Group(),
     tunnel = new T.Group()
   scene.add(plaza, tunnel)
-  const city = await makeCity(plaza, pipeline.renderer)
+  // Keep the skyline farther away than the guides. They should cross the
+  // frame much faster than the signs while moving sideways.
+  const skyline = new T.Group()
+  plaza.add(skyline)
+  const city = await makeCity(skyline, pipeline.renderer)
+  const depth = 2.43
+  const tutorialKeys = document.querySelector('.demo')
   const streaks = tunnelLights(tunnel)
   const network = visitors(plaza)
   let connected = 1
@@ -57,7 +63,8 @@ export async function createWorld(canvas, ui) {
     nearby = null,
     pointer = null,
     moved = false
-  let prevPage = '',
+  let strideTime = 0,
+    prevPage = '',
     walked = 0
   const pos = new T.Vector3(),
     velocity = new T.Vector3(),
@@ -72,13 +79,13 @@ export async function createWorld(canvas, ui) {
     pos.set(0, 0, 0)
     velocity.setScalar(0)
     follow.setScalar(0)
-    yaw = pitch = orbit = elevation = zoom = speed = facing = jumpSpeed = landing = 0
+    yaw = pitch = orbit = elevation = zoom = speed = facing = jumpSpeed = landing = strideTime = 0
     keys.clear()
   }
   const input = (key, down) => {
     if (!down) return keys.delete(key)
     if (key === 'jump' && pos.y === 0 && jumpSpeed === 0) {
-      jumpSpeed = 7.6
+      jumpSpeed = 11.6
       ui.event('jump')
     }
     keys.add(key)
@@ -87,10 +94,14 @@ export async function createWorld(canvas, ui) {
     const x = Number(keys.has('right')) - Number(keys.has('left')) + stick.x
     const z = Number(keys.has('down')) - Number(keys.has('up')) + stick.y
     forward.set(x, 0, z).clampLength(0, 1).applyAxisAngle(T.Object3D.DEFAULT_UP, orbit)
-    speed = damp(speed, forward.length(), 15, dt)
-    velocity.lerp(forward.multiplyScalar(ui.page === 'tutorial' ? 3.4 : 8.1), 1 - Math.exp(-14 * dt))
+    const moving = forward.length()
+    strideTime = moving > 0.1 ? strideTime + dt : 0
+    speed = damp(speed, moving, moving ? 19 : 11, dt)
+    const run = T.MathUtils.smootherstep(strideTime, 0.65, 1.36)
+    const pace = ui.page === 'tutorial' ? 3.4 : lerp(5.96, 14.45, run)
+    velocity.lerp(forward.multiplyScalar(pace), 1 - Math.exp(-15 * dt))
     if (x || z) {
-      facing += deltaAngle(facing, Math.atan2(velocity.x, velocity.z)) * (1 - Math.exp(-16 * dt))
+      facing += deltaAngle(facing, Math.atan2(forward.x, forward.z)) * (1 - Math.exp(-15 * dt))
     }
     const oldX = pos.x,
       oldZ = pos.z
@@ -103,14 +114,14 @@ export async function createWorld(canvas, ui) {
         pos.z *= 3 / edge
       }
     }
-    const border = Math.hypot(pos.x, pos.z - 3)
-    if (border > 31) {
-      pos.x *= 31 / border
-      pos.z = 3 + ((pos.z - 3) * 31) / border
+    const border = Math.hypot(pos.x, pos.z - 10)
+    if (border > 97) {
+      pos.x *= 97 / border
+      pos.z = 10 + ((pos.z - 10) * 97) / border
     }
     landing = Math.max(0, landing - dt * 2.7)
     if (jumpSpeed !== 0 || pos.y > 0) {
-      jumpSpeed -= 19 * dt
+      jumpSpeed -= 31.7 * dt
       pos.y += jumpSpeed * dt
       if (pos.y <= 0) {
         pos.y = jumpSpeed = 0
@@ -129,6 +140,10 @@ export async function createWorld(canvas, ui) {
     const mobile = portrait()
     const progress = reduced ? 1 : T.MathUtils.smootherstep(sceneTime, 0, 1.04)
     blend = works ? progress : 0
+    const factor = works ? 1 : depth
+    skyline.scale.setScalar(factor)
+    skyline.position.z = 10 * (1 - factor)
+    scene.fog.density = works ? 0.006 : 0.006 / depth
     parallaxX = damp(parallaxX, reduced ? 0 : cursor.x, 4.2, dt)
     parallaxY = damp(parallaxY, reduced ? 0 : cursor.y, 4.2, dt)
     if (works) {
@@ -143,17 +158,29 @@ export async function createWorld(canvas, ui) {
     } else {
       orbit = damp(orbit, yaw, 12, dt)
       elevation = damp(elevation, pitch, 12, dt)
-      zoom = damp(zoom, reduced ? 0 : speed, 4.7, dt)
+      const widening =
+        0.32 * T.MathUtils.smootherstep(strideTime, 0.07, 0.39) +
+        0.68 * T.MathUtils.smootherstep(strideTime, 0.78, 1.31)
+      zoom = damp(zoom, reduced ? 0 : widening * speed, strideTime ? 12 : 3.6, dt)
       const radius = 10 + mobile * 1.35
-      const lift = 2.06 - 0.18 * zoom + 0.02 * mobile
-      // The jump moves the camera and avatar together. Camera lag
-      // remains horizontal so the face stays framed at the apex.
-      follow.lerp(pos, 1 - Math.exp(-17 * dt))
-      const z = radius * Math.cos(elevation) + lift * Math.sin(elevation)
-      const y = Math.max(0.22, lift * Math.cos(elevation) - radius * Math.sin(elevation))
+      const lift = 2.08 - 0.12 * zoom + 0.02 * mobile
+      // Orbit around the player and keep their feet framed through a jump.
+      // At ground level, move closer to the pivot to keep looking upward.
+      follow.copy(pos)
+      const angle = elevation + 0.017
+      const c = Math.cos(angle),
+        s = Math.sin(angle)
+      const radiusLimit = s > 0.01 ? (lift * c - 0.12) / s : radius
+      const arm = Math.min(radius, radiusLimit)
+      const z = arm * c + lift * s
+      const y = lift * c - arm * s
       camera.position.set(follow.x + Math.sin(orbit) * z, pos.y + y, follow.z + Math.cos(orbit) * z)
-      camera.rotation.set(elevation, orbit, 0, 'YXZ')
-      camera.fov = 55 + zoom * 17 + mobile * 14
+      camera.rotation.set(angle, orbit, 0, 'YXZ')
+      camera.fov = 55 + zoom * (29 - mobile * 8) + mobile * 14
+      if (ui.page === 'tutorial') {
+        tutorialKeys.style.setProperty('--tilt', elevation + 'rad')
+        tutorialKeys.style.setProperty('--drift', -elevation * 8 + pos.y * 3.7 + 'vh')
+      }
     }
     camera.updateProjectionMatrix()
   }
@@ -162,8 +189,8 @@ export async function createWorld(canvas, ui) {
     let target = bot?.userData.target ?? null
     if (target === null) {
       for (const panel of city.panels) {
-        const p = panel.display.position
-        if (Math.hypot(p.x - pos.x, p.z - pos.z) < 22) target = panel.display.userData.target
+        const p = panel.display.getWorldPosition(forward)
+        if (Math.hypot(p.x - pos.x, p.z - pos.z) < 29) target = panel.display.userData.target
       }
     }
     if (ui.page !== 'explore') target = null
@@ -266,9 +293,10 @@ export async function createWorld(canvas, ui) {
       dy = e.clientY - pointer.y
     if (Math.hypot(dx, dy) < 6 && !pointer.dragged) return
     pointer.dragged = true
-    if (ui.page === 'explore') {
-      yaw = pointer.yaw + dx * 0.011
-      pitch = clamp(pointer.pitch - dy * 0.0045, -0.96, 0.178)
+    if (ui.page === 'explore' || ui.page === 'tutorial') {
+      const gain = 4.96 / Math.max(480, innerHeight)
+      yaw = pointer.yaw - dx * gain
+      pitch = clamp(pointer.pitch - dy * gain, -1.32, 0.345)
       if (Math.abs(yaw) > Math.PI * 2) ui.event('spin')
       canvas.style.cursor = 'grabbing'
     }
@@ -280,7 +308,7 @@ export async function createWorld(canvas, ui) {
       const swipe = Math.abs(e.clientY - pointer.y) > Math.abs(dx) ? e.clientY - pointer.y : dx
       if (Math.abs(swipe) > 40) ui.open((ui.index + (swipe < 0 ? 1 : -1) + projects.length) % projects.length)
       else if (!pointer.dragged) ui.view()
-    } else if (!pointer.dragged) {
+    } else if (!pointer.dragged && ui.page === 'explore') {
       const target = pick(e)
       if (target !== undefined) ui.open(target)
     }

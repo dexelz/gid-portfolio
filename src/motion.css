@@ -55,16 +55,22 @@ body:not(.ready) main > *:not(.loader) {
 }
 #tutorial {
   cursor: initial;
+  pointer-events: none;
+}
+#skip,
+.demo [data-key] {
+  pointer-events: auto;
 }
 .demo {
-  gap: 140px;
+  top: calc(40% + var(--drift, 0vh));
+  transform: translate(-50%, -50%) perspective(88vh) rotateX(var(--tilt, 0rad));
   color: #ff1c24;
   -webkit-box-reflect: unset;
   --size: clamp(35px, 6.94vh, 72px);
-  gap: calc(2.8 * var(--size));
+  gap: calc(2.86 * var(--size));
 }
 .demo .pad {
-  gap: calc(0.54 * var(--size)) calc(1.08 * var(--size));
+  gap: calc(0.54 * var(--size)) calc(1.11 * var(--size));
 }
 .demo [data-key] {
   width: var(--size);

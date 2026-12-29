@@ -17,7 +17,7 @@ export function createPipeline(canvas, scene, camera) {
   const resolution = new T.Vector2()
   const time = { value: 0 }
   const floor = new T.Mesh(
-    new T.PlaneGeometry(340, 340),
+    new T.PlaneGeometry(660, 660),
     new T.ShaderMaterial({
       uniforms: {
         reflection: { value: mirror.texture },
@@ -102,12 +102,12 @@ export function createPipeline(canvas, scene, camera) {
         vec3 c=textureLod(frame,p,.0).rgb;
         c.r=textureLod(frame,p+shift,.0).r;
         c.b=textureLod(frame,p-shift,.0).b;
-        vec3 glow=.175*blur(p,2.1+scale)+.33*blur(p,4.+scale)+.38*blur(p,5.6+scale);
+        vec3 glow=.11*blur(p,2.1+scale)+.27*blur(p,4.+scale)+.39*blur(p,5.6+scale);
         float neon=smoothstep(.022,.24,glow.r-glow.b);
-        glow.gb*=1.-.94*neon;
-        glow.r*=1.-.66*neon;
+        glow.gb*=1.-.98*neon;
+        glow.r*=1.-.76*neon;
         c+=max(vec3(0.),glow-.008);
-        c+=vec3(.011,.0105,.010);
+        c+=vec3(.011,.0105,.0095);
         c=pow(max(c,vec3(0.)),vec3(.4545));
         float vignette=1.-.86*smoothstep(.04,.36,dot(q,q));
         c=mix(vec3(.091,.088,.09),c,vignette);

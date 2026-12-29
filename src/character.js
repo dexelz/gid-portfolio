@@ -3,15 +3,15 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const neon = new T.MeshBasicMaterial({ color: new T.Color(7, 0.014, 0.022) })
-const white = new T.MeshBasicMaterial({ color: new T.Color(6.7, 2.55, 2.42) })
+const white = new T.MeshBasicMaterial({ color: new T.Color(7.7, 2.9, 2.51) })
 const ruby = new T.MeshPhongMaterial({ color: 0xf00021, emissive: 0x7d0014, shininess: 25 })
 const shell = new T.MeshPhongMaterial({
-  color: 0x282133,
-  emissive: 0x110e1b,
-  specular: 0x342f50,
+  color: 0x1b171e,
+  emissive: 0x151114,
+  specular: 0x171217,
   shininess: 18,
 })
-const dark = new T.MeshPhongMaterial({ color: 0x14101c, emissive: 0x07040d, shininess: 18 })
+const dark = new T.MeshPhongMaterial({ color: 0x17151c, emissive: 0x110d13, shininess: 18 })
 const ball = new T.SphereGeometry(1, 16, 12)
 const foot = new RoundedBoxGeometry(0.34, 0.32, 0.5, 2, 0.12)
 const ear = new T.ConeGeometry(0.18, 0.42, 7)
@@ -25,8 +25,11 @@ function part(parent, geometry, mat, x, y, z, sx = 1, sy = 1, sz = 1) {
 }
 export function playerModel() {
   const root = new T.Group(),
-    body = new T.Group()
-  root.add(body)
+    body = new T.Group(),
+    pivot = new T.Group()
+  root.add(pivot)
+  pivot.add(body)
+  body.position.y = -0.7
   part(body, ball, shell, 0, 0.62, 0, 0.56, 0.58, 0.46)
   part(body, ball, shell, 0, 0.92, 0, 0.57, 0.46, 0.48)
   const feet = [],
@@ -39,7 +42,7 @@ export function playerModel() {
     const hand = part(body, ball, shell, s * 0.498, 0.565, -0.01, 0.136, 0.253, 0.22)
     hand.rotation.z = s * 0.25
     hands.push(hand)
-    feet.push(part(root, foot, dark, s * 0.222, 0.16, 0.008))
+    feet.push(part(body, foot, dark, s * 0.222, 0.16, 0.008))
     const eye = new T.Group()
     eye.position.set(s * 0.15, 1.008, 0.46)
     part(eye, ball, neon, 0, 0, 0, 0.1, 0.1, 0.041)
@@ -52,10 +55,9 @@ export function playerModel() {
     line.rotation.z = i % 2 ? 0.82 : -0.82
   }
   part(body, ball, dark, 0, 0.48, -0.41, 0.2, 0.17, 0.22)
-  part(body, new T.BoxGeometry(0.095, 0.021, 0.02), neon, 0, 0.9, -0.481)
-  const halo = part(root, new T.RingGeometry(0.65, 0.665, 70), neon, 0, 0.01, 0)
-  halo.rotation.x = -Math.PI * 0.5
-  let phase = 0
+  let phase = 0,
+    lean = 0,
+    leanRate = 0
   const sweep = part(
     root,
     new T.RingGeometry(1.11, 1.36, 74, 1, 0, 1.92),
@@ -71,23 +73,28 @@ export function playerModel() {
     sweep.scale.setScalar(1 + 0.12 * Math.sin(t * 4.65))
     sweep.position.y = 0.01 - air
     sweep.material.opacity = 0.6 * Math.max(0, Math.sin(t * 3.15 + 0.4))
-    phase += dt * 13 * speed
+    phase += dt * 15 * speed
     const beat = Math.sin(phase)
-    body.position.y = 0.047 * Math.sin(t * 3.27) + 0.085 * Math.abs(beat) * speed
-    body.scale.y = 1 + Math.min(0.1, air * 0.08) - 0.15 * landing
-    body.rotation.z = -0.14 * beat * speed
-    body.rotation.x = speed * 0.28 + 0.07 * landing
-    body.rotation.y = 0.048 * Math.sin(t * 1.6) + 0.11 * speed * beat
-    halo.visible = landing > 0.02
-    halo.scale.setScalar(1 + 1.65 * (1 - landing))
+    // Let the shoulders lead a change in direction and rock back when stopping.
+    const airborne = Math.min(1, air * 2.7)
+    const slope = 0.57 * speed * (1 - 0.38 * airborne)
+    leanRate += ((slope - lean) * 290 - leanRate * 24) * dt
+    lean += leanRate * dt
+    const breath = Math.sin(t * 2.9)
+    pivot.position.y = 0.7 + 0.016 * breath + (0.155 + 0.072 * Math.abs(beat)) * speed - 0.07 * landing
+    pivot.scale.y = 1 + 0.013 * breath - 0.105 * landing
+    pivot.rotation.z = -0.29 * beat * speed * (1 - airborne) - 0.04 * speed
+    pivot.rotation.x = lean + 0.08 * landing
+    pivot.rotation.y = 0.023 * Math.sin(t * 1.6) + 0.09 * speed * beat
+    const blink = Math.max(0, Math.sin(t * 1.8)) ** 90
     for (let i = 0; i < 2; i++) {
       const step = i ? beat : -beat
-      eyes[i].scale.y = 1 - 0.92 * Math.pow(Math.max(Math.sin(t * 1.6), 0), 110)
+      eyes[i].scale.y = 1 - 0.95 * blink
       feet[i].position.y = 0.16 + Math.max(0, step) * speed * 0.24
       feet[i].position.z = step * speed * 0.27 + (i ? -0.1 : 0.1) * Math.min(1, air)
       feet[i].rotation.x = -step * speed * 0.44
-      hands[i].position.z = -step * speed * 0.36
-      hands[i].rotation.z = (i ? 1 : -1) * (0.25 + 0.68 * Math.min(air, 1))
+      hands[i].position.z = -step * speed * 0.39
+      hands[i].rotation.z = (i ? 1 : -1) * (0.25 + 0.46 * airborne + 0.18 * speed)
     }
   }
   return { root, animate }
@@ -153,13 +160,13 @@ export function guides(scene) {
       const shift = byScreen ? focus : 0
       bot.position.x = x + shift * (i === 5 ? -0.6 : 1.55)
       bot.position.z = z - 12 * shift
-      bot.position.y = 0.78 + 0.075 * Math.sin(t * 2.7 + i) - shift * 0.62
+      bot.position.y = 1.08 + 0.038 * Math.sin(t * 2.7 + i) - shift * 0.92
       const dx = player.x - bot.position.x,
         dz = player.z - bot.position.z
       bot.rotation.y = Math.atan2(dx, dz) + Math.sin(t * 1.2 + i) * 0.15
       // Move the guide out of view when the follow camera passes it.
       const distance = bot.position.distanceTo(camera.position)
-      const size = T.MathUtils.smoothstep(distance, 3.2, 8.5) * (1 - focus * (byScreen ? 0.28 : 0.91))
+      const size = T.MathUtils.smoothstep(distance, 1.15, 2.15) * (1 - focus * (byScreen ? 0.28 : 0.91))
       bot.visible = size > 0
       bot.scale.setScalar(size * (i > 0 ? 0.83 : 1))
       if (
