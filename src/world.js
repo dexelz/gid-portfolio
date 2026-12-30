@@ -26,7 +26,8 @@ export async function createWorld(canvas, ui) {
   plaza.add(skyline)
   const city = await makeCity(skyline, pipeline.renderer)
   const depth = 2.43
-  const tutorialKeys = document.querySelector('.demo')
+  const tutorialKeys = document.querySelector('#tutorial')
+  const projectLabel = document.querySelector('.project')
   const streaks = tunnelLights(tunnel)
   const network = visitors(plaza)
   let connected = 1
@@ -147,8 +148,10 @@ export async function createWorld(canvas, ui) {
     parallaxX = damp(parallaxX, reduced ? 0 : cursor.x, 4.2, dt)
     parallaxY = damp(parallaxY, reduced ? 0 : cursor.y, 4.2, dt)
     if (works) {
+      projectLabel.style.setProperty('--travel', (parallaxX * 4.7).toFixed(3) + 'vh')
+      projectLabel.style.setProperty('--bob', (parallaxY * 1.2).toFixed(3) + 'vh')
       const main = city.panels[0]
-      const dist = main.width * Math.max(1.02, 1.16 / camera.aspect) * (1 + 0.36 * (1 - progress))
+      const dist = main.width * Math.max(1.02, 1.21 / camera.aspect) * (1 + 0.36 * (1 - progress))
       const y = lerp(1.38, main.y, mobile) + parallaxY * 0.69
       camera.position.set(parallaxX * 2.35, y, main.display.position.z + dist)
       target.copy(main.display.position)
@@ -221,16 +224,19 @@ export async function createWorld(canvas, ui) {
       camera.position.set(0, 1.26, 8)
       camera.rotation.set(0, 0, 0, 'YXZ')
       streaks(reduced ? 1.7 : sceneTime, camera.aspect)
-      const flyIn = reduced ? 1 : T.MathUtils.smootherstep(sceneTime, 0, 0.9)
+      const retreat = reduced ? 1 : 1 - Math.exp(-4.75 * sceneTime)
+      const turn = reduced ? 1 : T.MathUtils.smootherstep(sceneTime, 0, 0.32)
+      const roll = -0.14 - 0.54 * retreat + 0.12 * Math.sin(t * 2.9)
       player.root.position.set(
-        -0.31 + Math.sin(t * 0.8) * 0.11,
-        0.38 - 0.27 * portrait() + Math.sin(t * 2) * 0.08,
-        lerp(-8, 1.9, flyIn),
+        -0.82 * Math.sin(-roll) + Math.sin(t * 0.8) * 0.11,
+        1.26 - 0.84 * Math.cos(roll) - 0.27 * portrait() + Math.sin(t * 2) * 0.08,
+        lerp(4.85, 0.25, retreat),
       )
       player.root.rotation.set(
-        0.16,
-        1.02 + 0.42 * Math.sin(t * 3.2),
-        -0.78 + 0.12 * Math.sin(t * 2.9) + 1.55 * (1 - flyIn),
+        -0.38 * retreat,
+        lerp(Math.PI, 1.08 - 0.36 * portrait() + 0.18 * Math.sin(t * 3.2), turn),
+        roll,
+        'ZYX',
       )
       player.root.visible = true
       player.animate(t, dt, reduced ? 0 : 0.8, 0.65, 0)
@@ -239,7 +245,7 @@ export async function createWorld(canvas, ui) {
       cameraPath(dt)
       player.root.visible = page !== 'works'
       player.root.position.copy(pos)
-      player.root.rotation.set(0, facing, 0)
+      player.root.rotation.set(0, facing, 0, 'XYZ')
       player.animate(t, dt, speed, pos.y, landing, page === 'tutorial')
       city.animate(t, index, blend, page, sceneTime, reduced)
     }
@@ -251,7 +257,12 @@ export async function createWorld(canvas, ui) {
     lastTime = now
     const dt = clamp(real, 0.001, 0.05)
     update(dt)
-    pipeline.draw(t, player.root.visible ? player.root.position : zero, ui.page === 'tutorial')
+    pipeline.draw(
+      t,
+      player.root.visible ? player.root.position : zero,
+      ui.page === 'tutorial',
+      ui.page === 'about',
+    )
     frames++
     elapsed += real
     if (elapsed >= 1) {

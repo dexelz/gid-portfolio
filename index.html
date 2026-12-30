@@ -101,7 +101,20 @@
       </div>
       <button id="sound" aria-label="Enable sound" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
       <div id="toast" role="status">
-        <div class="icon"></div>
+        <div class="icon" aria-hidden="true">
+          <svg class="headset" viewBox="0 0 48 48">
+            <path
+              d="M5 31v-6a19 19 0 1138 0v6h-3v-6a16 16 0 00-32 0v6zm1-3h4v15H8a5 5 0 01-5-5v-6zm5 0h3v15h-3zm31 0l3 4v6a5 5 0 01-5 5h-2V28zm-8 0h3v15h-3z"
+            />
+            <path d="M15 14q9-6 18 0" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
+          <svg class="badge" viewBox="0 0 48 48" stroke="currentColor">
+            <circle cx="24" cy="24" r="20" fill="none" opacity=".5" />
+            <path d="M24 10L8 37h32Z" stroke-width="2.5" fill="none" />
+            <path d="M20 24h8v4h-8z" />
+          </svg>
+          <span class="notice-symbol"></span>
+        </div>
         <div><b></b><small lang="ja">ノティフィケーション</small><span></span></div>
       </div>
       <dialog id="artwork" aria-label="Project artwork">

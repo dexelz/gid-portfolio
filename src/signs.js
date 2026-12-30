@@ -8,7 +8,7 @@ export function random(seed) {
   }
 }
 
-function paint(w, h, draw) {
+export function paint(w, h, draw) {
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = h
@@ -41,7 +41,7 @@ function barcode(c, x, y, w, h, rand) {
   }
 }
 
-function technical(c, x, y, w, h, rand) {
+export function technical(c, x, y, w, h, rand) {
   c.save()
   for (let j = y; j < y + h; j += 12) {
     c.globalAlpha = 0.4 + 0.6 * rand()
@@ -57,11 +57,13 @@ function technical(c, x, y, w, h, rand) {
 export function marquee() {
   const rand = random(5)
   return paint(1200, 440, (c, w, h) => {
-    c.fillStyle = '#10212a'
+    c.fillStyle = '#0a181a'
     c.fillRect(0, 0, w, h)
     c.fillStyle = c.strokeStyle = '#abfaff'
     c.lineWidth = 2
+    c.strokeStyle = '#82b9c277'
     c.strokeRect(4, 4, w - 8, h - 8)
+    c.strokeStyle = '#c2fbff'
     c.font = 'bold 34px monospace'
     c.fillText('サイバースペース', 30, 52)
     c.font = 'bold 72px sans-serif'
@@ -69,7 +71,7 @@ export function marquee() {
     c.font = '22px monospace'
     c.fillText('S / 026', 32, 130)
     technical(c, 30, 158, 240, 102, rand)
-    barcode(c, 320, 28, 292, 40, rand)
+    technical(c, 329, 15, 123, 80, rand)
     technical(c, 678, 32, 80, 30, rand)
     technical(c, 920, 141, 230, 200, rand)
     stripes(c, 1080, 6, 114, 106, '#e1ff52')
@@ -98,7 +100,8 @@ export function marquee() {
     c.font = 'bold 19px monospace'
     c.fillText('●  NETWORK ONLINE    /    DIGITAL TERRITORY    /    JP — 01', 305, 349)
     technical(c, 305, 370, 545, 22, rand)
-    c.fillRect(305, 405, 550, 9)
+    c.fillRect(305, 405, 550, 15)
+    c.fillRect(421, 405, 401, 16)
     c.fillRect(926, 376, 208, 3)
     for (let i = 0; i < 5; i++) {
       c.beginPath()

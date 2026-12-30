@@ -78,6 +78,11 @@ const state = {
 }
 
 function populate() {
+  const keys = $('.demo')
+  const mirror = keys.cloneNode(true)
+  mirror.classList.add('echo')
+  mirror.inert = true
+  keys.after(mirror)
   all('.name').forEach((el) => (el.textContent = profile.name))
   $('.year').textContent = String(new Date().getFullYear()).slice(-2) + '’'
   all('.jp').forEach((el) => (el.textContent = profile.japanese))
@@ -127,8 +132,9 @@ function populate() {
 function toast(heading, text, icon = '◬') {
   clearTimeout(toastTimer)
   $('#toast b').textContent = heading
-  $('#toast span').textContent = text
-  $('#toast .icon').textContent = icon
+  $('#toast div:last-child span').textContent = text
+  $('#toast').dataset.notice = icon === '♫' ? 'audio' : icon === '◬' ? 'quest' : 'notice'
+  $('.notice-symbol').textContent = $('#toast').dataset.notice === 'notice' ? icon : ''
   $('#toast').classList.add('visible')
   toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 3200)
 }
@@ -236,7 +242,7 @@ function closeIntro() {
 function practice(key) {
   if (state.page !== 'tutorial' || used.has(key)) return
   used.add(key)
-  document.querySelector('.demo [data-key="' + key + '"]')?.classList.add('used')
+  all('.demo [data-key="' + key + '"]').forEach((el) => el.classList.add('used'))
   if (touch.matches) {
     $('.stick-demo i:first-child').classList.toggle('used', used.has('move'))
     $('.stick-demo i:last-child').classList.toggle('used', used.has('jump'))
@@ -272,14 +278,46 @@ function listen() {
     tabNavigation = false
   })
   window.addEventListener('popstate', () => go(urlPage(), 'none'))
-  for (const a of all('nav a')) a.addEventListener('pointerenter', () => animateMenu(a))
-  all('[data-route]').forEach((a) =>
+  for (const a of all('nav a'))
+    a.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') animateMenu(a)
+    })
+  all('[data-route]').forEach((a) => {
+    // Mobile browsers can discard the first synthetic click following a swipe.
+    // Recognize a stationary one-finger tap and leave swipes and long presses alone.
+    let press
+    a.addEventListener(
+      'touchstart',
+      (e) => {
+        press = e.touches.length === 1 ? e.touches[0] : null
+      },
+      { passive: true },
+    )
+    a.addEventListener('touchcancel', () => {
+      press = null
+    })
+    a.addEventListener('contextmenu', () => {
+      press = null
+    })
+    a.addEventListener(
+      'touchend',
+      (e) => {
+        const start = press,
+          end = e.changedTouches[0]
+        press = null
+        if (!start || !e.cancelable || e.touches.length || start.identifier !== end.identifier) return
+        if (Math.hypot(start.clientX - end.clientX, start.clientY - end.clientY) > 10) return
+        e.preventDefault()
+        go(a.dataset.route)
+      },
+      { passive: false },
+    )
     a.addEventListener('click', (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
       e.preventDefault()
       go(a.dataset.route)
-    }),
-  )
+    })
+  })
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.altKey || e.metaKey || artwork.open) return
     if (e.code === 'Tab') tabNavigation = true
@@ -324,7 +362,7 @@ function listen() {
   }
   $('#help').onclick = () => go('tutorial')
   $('#skip').onclick = closeIntro
-  for (const demo of all('.demo [data-key]')) {
+  for (const demo of all('.demo:not(.echo) [data-key]')) {
     demo.addEventListener('pointerdown', (e) => {
       demo.setPointerCapture(e.pointerId)
       keyAction(demo.dataset.key, true)
@@ -371,7 +409,7 @@ function listen() {
       sound.setAttribute('aria-pressed', active)
       sound.setAttribute('aria-label', active ? 'Mute sound' : 'Enable sound')
       if (active) {
-        toast('Now playing…', profile.name + ' / Midnight Loop', '♫')
+        toast('Now playing...', profile.name + ' — Midnight Loop', '♫')
         clearTimeout(toastTimer)
         toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 4900)
       } else $('#toast').classList.remove('visible')

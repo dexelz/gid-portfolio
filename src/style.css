@@ -1,5 +1,5 @@
 :root {
-  --red: #ff0034;
+  --red: #ff0033;
   --pad: 50px;
   --bottom: max(25px, env(safe-area-inset-bottom));
   font-family: 'Inter Tight Variable', Arial, sans-serif;
@@ -114,7 +114,16 @@ p {
   transition: opacity 0.55s;
 }
 [data-page='about'] .shade::after {
-  opacity: 0.68;
+  opacity: 0.65;
+  animation: dim-tunnel 0.65s 0.94s both;
+}
+@keyframes dim-tunnel {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.65;
+  }
 }
 [data-page='works'] .shade::after {
   opacity: 0.13;
@@ -176,33 +185,39 @@ header a {
 }
 .brand h1 {
   font:
-    700 39px/1.1 Arial,
+    700 38px/39px Arial,
     sans-serif;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.028em;
+  position: relative;
+  top: 3px;
 }
 .brand sup {
   display: inline-block;
   font-size: 14px;
+  line-height: 1;
   vertical-align: top;
   margin: 1px 2px 0 7px;
 }
 .jp {
-  margin-top: 11px;
-  font: 600 9px/1.1 sans-serif;
+  margin-top: 16px;
+  font: 400 9px/1 sans-serif;
   letter-spacing: 0;
 }
 .role,
 .tagline {
   white-space: pre-line;
   font-size: 10px;
-  line-height: 1.04;
-  letter-spacing: -0.045em;
+  line-height: 11px;
+  letter-spacing: 0.011em;
+  font-weight: 600;
 }
 .role {
-  margin-top: 12px;
+  margin-top: 11px;
 }
 .tagline {
   margin-top: 5px;
+  font-size: 9px;
+  line-height: 9px;
 }
 nav {
   position: absolute;
@@ -216,7 +231,9 @@ nav a,
 .pill {
   display: grid;
   place-items: center;
-  font-size: 14px;
+  font-size: 15px;
+  letter-spacing: 0.014em;
+  font-weight: 700;
   line-height: 1;
   width: 120px;
   height: 35px;
@@ -258,7 +275,7 @@ nav a:active {
   position: absolute;
   right: 8.1vw;
   top: 20px;
-  font: 600 9px monospace;
+  font: 400 10px/10px monospace;
   text-transform: none;
   letter-spacing: 0;
 }
@@ -274,6 +291,7 @@ nav a:active {
   font-size: 11px;
   width: max-content;
   text-align: left;
+  letter-spacing: 0.02em;
 }
 .pad {
   display: grid;
@@ -426,6 +444,10 @@ nav a:active {
 }
 #toast .icon {
   width: 70px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 70px;
   line-height: 70px;
   font-size: 42px;
   text-align: center;
@@ -433,18 +455,41 @@ nav a:active {
   background: var(--red);
   border-radius: 5px;
 }
+.notice-symbol:empty {
+  display: none;
+}
 #toast b {
   display: block;
-  padding: 4px 8px;
   background: var(--red);
   border-radius: 4px;
   color: black;
   font-size: 11px;
+  white-space: nowrap;
+  line-height: 14px;
+  width: 146px;
+  padding: 3px 7px;
+}
+#toast .icon + div {
+  align-self: flex-start;
+  padding-top: 2px;
+  font-size: 14px;
+  line-height: 15px;
+  letter-spacing: -0.02em;
+}
+#toast .icon svg {
+  width: 42px;
+  fill: currentColor;
+  display: none;
+}
+#toast[data-notice='audio'] .headset,
+#toast[data-notice='quest'] .badge {
+  display: block;
 }
 #toast small {
   font-size: 8px;
+  line-height: 8px;
   display: block;
-  margin: 2px 0 5px;
+  margin: 4px 0 5px;
 }
 
 [data-page='tutorial'] nav,
@@ -465,7 +510,6 @@ nav a:active {
   gap: 114px;
   align-items: flex-end;
   color: var(--red);
-  -webkit-box-reflect: below 37vh linear-gradient(transparent, #0005);
 }
 .demo .pad {
   gap: 28px 54px;
@@ -555,7 +599,7 @@ nav a:active {
   position: absolute;
   top: 50%;
   left: max(6vw, calc(50vw - 56vh));
-  transform: translateY(-43%) skewX(-4deg);
+  transform: translate(var(--travel, 0px), calc(-37% + var(--bob, 0px))) skewX(-3.2deg);
   animation: enter 0.8s both;
 }
 .project h2 {
@@ -573,9 +617,16 @@ nav a:active {
 }
 .project-actions .pill {
   width: auto;
-  padding: 0 26px;
+  padding: 0 30px;
   height: clamp(28px, 3.8vh, 38px);
   font-weight: 660;
+  font-size: clamp(12px, 1.58vh, 16px);
+  background: #e61a27;
+  color: #100703;
+}
+.project h2 {
+  color: #ff1c29;
+  font-weight: 690;
 }
 #description {
   margin-top: 14px;
@@ -601,7 +652,7 @@ nav a:active {
   bottom: calc(var(--bottom) + 6px);
   display: flex;
   gap: 10px;
-  font-size: 11px;
+  font-size: 12px;
   align-items: end;
   line-height: 0.86;
   text-transform: none;
@@ -622,7 +673,7 @@ nav a:active {
   background: color-mix(in srgb, var(--red), transparent 36%) padding-box;
   border-radius: 11px;
   color: transparent;
-  font-size: 15px;
+  font-size: 16px;
   overflow: hidden;
   width: 21px;
   text-align: left;
@@ -707,29 +758,30 @@ nav a:active {
   width: max-content;
 }
 .big h2 {
-  font-size: clamp(78px, 15vh, 145px);
-  font-weight: 440;
-  letter-spacing: -0.062em;
+  font-size: clamp(78px, 9.65vw, 139px);
+  font-weight: 465;
+  letter-spacing: -0.025em;
   text-transform: uppercase;
-  line-height: 0.94;
+  line-height: 1;
   margin-left: -0.04em;
 }
 .big .jp {
   text-align: right;
-  font-size: 11px;
+  font-size: 12px;
+  margin-top: 6px;
 }
 .bio {
   margin-top: auto;
   display: grid;
-  grid-template-columns: 1fr 1fr 0.8fr;
-  gap: clamp(26px, 5vh, 65px) 2vw;
-  font-size: clamp(17px, 1.3vw, 24px);
-  font-weight: 475;
-  letter-spacing: -0.042em;
-  line-height: 1.2;
+  grid-template-columns: 32vw 32vw auto;
+  gap: clamp(28px, 7vh, 65px) 1.4vw;
+  font-size: 18px;
+  font-weight: 490;
+  letter-spacing: -0.025em;
+  line-height: 22px;
 }
 .bio p + p {
-  margin-top: clamp(24px, 4.7vh, 46px);
+  margin-top: clamp(24px, 5.55vh, 50px);
 }
 .translation {
   font-family: sans-serif;

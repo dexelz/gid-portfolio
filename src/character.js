@@ -7,11 +7,11 @@ const white = new T.MeshBasicMaterial({ color: new T.Color(7.7, 2.9, 2.51) })
 const ruby = new T.MeshPhongMaterial({ color: 0xf00021, emissive: 0x7d0014, shininess: 25 })
 const shell = new T.MeshPhongMaterial({
   color: 0x1b171e,
-  emissive: 0x151114,
+  emissive: 0x1d1617,
   specular: 0x171217,
   shininess: 18,
 })
-const dark = new T.MeshPhongMaterial({ color: 0x17151c, emissive: 0x110d13, shininess: 18 })
+const dark = new T.MeshPhongMaterial({ color: 0x19151c, emissive: 0x191214, shininess: 18 })
 const ball = new T.SphereGeometry(1, 16, 12)
 const foot = new RoundedBoxGeometry(0.34, 0.32, 0.5, 2, 0.12)
 const ear = new T.ConeGeometry(0.18, 0.42, 7)
@@ -86,7 +86,7 @@ export function playerModel() {
     pivot.rotation.z = -0.29 * beat * speed * (1 - airborne) - 0.04 * speed
     pivot.rotation.x = lean + 0.08 * landing
     pivot.rotation.y = 0.023 * Math.sin(t * 1.6) + 0.09 * speed * beat
-    const blink = Math.max(0, Math.sin(t * 1.8)) ** 90
+    const blink = Math.max(0, Math.sin(t * 1.8 + 0.61)) ** 175
     for (let i = 0; i < 2; i++) {
       const step = i ? beat : -beat
       eyes[i].scale.y = 1 - 0.95 * blink
@@ -155,20 +155,22 @@ export function guides(scene) {
   function tick(t, player, camera, focus) {
     let nearest = null
     for (const [i, bot] of bots.entries()) {
-      const byScreen = i === 5 || i === 6
+      const byScreen = i === 1 || i === 5 || i === 6
       const [x, z] = positions[i]
       const shift = byScreen ? focus : 0
-      bot.position.x = x + shift * (i === 5 ? -0.6 : 1.55)
-      bot.position.z = z - 12 * shift
-      bot.position.y = 1.08 + 0.038 * Math.sin(t * 2.7 + i) - shift * 0.92
+      const galleryX = i === 1 ? -5.36 : i === 5 ? 2.27 : 5.91
+      bot.position.x = T.MathUtils.lerp(x, galleryX, shift)
+      bot.position.z = z - 6.35 * shift
+      bot.position.y = 1.08 + 0.038 * Math.sin(t * 2.7 + i) - shift * 1.04
       const dx = player.x - bot.position.x,
         dz = player.z - bot.position.z
-      bot.rotation.y = Math.atan2(dx, dz) + Math.sin(t * 1.2 + i) * 0.15
+      bot.rotation.y =
+        T.MathUtils.lerp(Math.atan2(dx, dz), i === 1 ? 2.13 : -0.68, shift) + Math.sin(t * 1.2 + i) * 0.15
       // Move the guide out of view when the follow camera passes it.
       const distance = bot.position.distanceTo(camera.position)
-      const size = T.MathUtils.smoothstep(distance, 1.15, 2.15) * (1 - focus * (byScreen ? 0.28 : 0.91))
+      const size = T.MathUtils.smoothstep(distance, 1.15, 2.15) * (1 - focus * (byScreen ? 0.47 : 1))
       bot.visible = size > 0
-      bot.scale.setScalar(size * (i > 0 ? 0.83 : 1))
+      bot.scale.setScalar(size * (i > 0 ? 0.76 : 0.94))
       if (
         dx * dx + dz * dz < 7.5 &&
         (!nearest || bot.position.distanceToSquared(player) < nearest.position.distanceToSquared(player))

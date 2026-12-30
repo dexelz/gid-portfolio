@@ -16,6 +16,7 @@ The Vite development and preview servers include a WebSocket endpoint at `/plaza
 - The first three entries use artwork in [public/art](public/art) and are featured on the city screens. For a new entry use a wide image, title, description, alt text, category and optional URL. With no URL, Visit opens the full image.
 - The remaining 22 entries are animated examples. [src/sculpture.js](src/sculpture.js) renders the 3D studies. Their matching stills in [public/art/studies](public/art/studies) appear in the image viewer and static mode. To swap a study for a project, replace its row in the exported projects list or remove it from `studies` and add a regular project with its own image. Set the palette in the same order as the projects.
 - [src/reel.js](src/reel.js) controls screen playback and transitions. [src/world.js](src/world.js) controls camera movement. [src/motion.js](src/motion.js) and [src/motion.css](src/motion.css) control interface animation and timing.
+- [src/district.js](src/district.js) draws the signs around the front of the square and sets their positions and lighting. [src/render.js](src/render.js) controls the reflections and glow. [src/tunnel.js](src/tunnel.js) draws the light trails on the About page.
 - The original Sound loop and interaction effect are in [public/audio](public/audio). [src/sound.js](src/sound.js) controls playback.
 
 ## Controls

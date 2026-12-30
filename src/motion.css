@@ -63,9 +63,10 @@ body:not(.ready) main > *:not(.loader) {
 }
 .demo {
   top: calc(40% + var(--drift, 0vh));
+  translate: none;
+  left: calc(50% + 1.16vh);
   transform: translate(-50%, -50%) perspective(88vh) rotateX(var(--tilt, 0rad));
   color: #ff1c24;
-  -webkit-box-reflect: unset;
   --size: clamp(35px, 6.94vh, 72px);
   gap: calc(2.86 * var(--size));
 }
@@ -85,7 +86,7 @@ body:not(.ready) main > *:not(.loader) {
 .demo [data-key='jump'] {
   width: calc(1.72 * var(--size));
   font:
-    900 calc(0.44 * var(--size)) 'Inter Tight Variable',
+    400 calc(0.415 * var(--size)) Anton,
     sans-serif;
   letter-spacing: -0.04em;
 }
@@ -104,11 +105,19 @@ body:not(.ready) main > *:not(.loader) {
   transform: scale(0.3);
 }
 .demo [data-key] {
-  -webkit-box-reflect: below 36vh linear-gradient(#0006, #000a);
   filter: drop-shadow(0 0 5px #ff171d44);
 }
-.demo [data-key='up'] {
-  -webkit-box-reflect: below 58.8vh linear-gradient(#0004, #0007);
+.demo.echo {
+  top: calc(96.2% - var(--drift, 0vh));
+  transform: translate(-50%, -50%) perspective(88vh) scaleY(-1) rotateX(var(--tilt, 0rad));
+  opacity: 0.44;
+  filter: blur(2.6px) drop-shadow(0 0 14px #f00);
+}
+.demo.echo [data-key] {
+  pointer-events: none;
+}
+body[data-page='tutorial'] #sound[aria-pressed='false'] {
+  background: #990021;
 }
 @keyframes showKey {
   0%,
@@ -249,11 +258,35 @@ body.details nav {
   height: 100%;
 }
 @media (min-width: 1051px) and (min-height: 640px) {
-  .big h2 {
-    font-size: clamp(98px, 18.3vh, 168px);
+  #about {
+    padding-top: 0;
+    gap: clamp(22px, 6vh, 60px);
+    padding-bottom: 43px;
   }
   .bio {
-    font-size: clamp(18px, 1.39vw, 24px);
+    min-height: min(490px, 55vh);
+    grid-template-rows: 1fr auto;
+  }
+  .english {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .translation {
+    font-size: 17px;
+    line-height: 22px;
+  }
+  .english p + p {
+    margin-top: 24px;
+  }
+  .links {
+    font-size: 23px;
+  }
+  [data-page='about'] .brand h1 {
+    line-height: 30px;
+  }
+  [data-page='about'] .brand .jp {
+    margin-top: 5px;
   }
 }
 @media (min-width: 741px) and (max-width: 1240px) {
@@ -268,6 +301,10 @@ body.details nav {
   :root {
     --pad: 20px;
     --bottom: max(20px, env(safe-area-inset-bottom));
+  }
+  .demo {
+    scale: 1;
+    --size: min(8vw, 6.94vh);
   }
   #engine {
     display: block;
@@ -296,7 +333,13 @@ body.details nav {
   }
   .brand .jp {
     font-size: 9px;
-    margin-top: 12px;
+    margin-top: 16px;
+  }
+  [data-page='about'] .brand h1 {
+    line-height: 32px;
+  }
+  [data-page='about'] .brand .jp {
+    margin-top: 5px;
   }
   .role,
   .tagline {
@@ -330,7 +373,10 @@ body.details nav {
     left: 20px;
   }
   .project h2 {
-    font-size: min(38px, 9vw);
+    font-size: min(38px, 9.65vw);
+  }
+  .project:not([hidden]) {
+    -webkit-box-reflect: below 13.6vh linear-gradient(#0003, #0006);
   }
   .project-actions {
     gap: 6px;
@@ -398,7 +444,7 @@ body.details nav {
   }
   #about {
     top: 139px;
-    padding-top: clamp(30px, 26vh, 220px);
+    padding-top: clamp(30px, 26.8vh, 226px);
     gap: 0;
   }
   .big,
@@ -455,12 +501,12 @@ body.details nav {
     border-radius: 50%;
     width: 50px;
     height: 50px;
-    background: #fffa;
+    background: #fff7;
     pointer-events: none;
   }
   #tap-jump:before {
     content: '';
-    background: #fffa;
+    background: #fff8;
     width: 25px;
     height: 30px;
     clip-path: polygon(0 50%, 50% 0, 100% 50%, 72% 50%, 72% 100%, 28% 100%, 28% 50%, 0 50%);
@@ -472,10 +518,10 @@ body.details nav {
     display: flex;
     position: absolute;
     left: 50%;
-    top: 47%;
+    top: 48%;
     gap: 52px;
     translate: -50% -50%;
-    -webkit-box-reflect: below 27vh linear-gradient(#0003, #000a);
+    -webkit-box-reflect: below 26.2vh linear-gradient(#0005, #0009);
   }
   .stick-demo i {
     width: 36px;
@@ -507,13 +553,17 @@ body.details nav {
   }
   .stick-demo i:first-child {
     animation: swing 1.5s ease-in-out infinite alternate;
+    transform-origin: 50% 80%;
+  }
+  .stick-demo i:after {
+    box-shadow: 0 0 24px #ff171d52;
   }
   @keyframes swing {
     from {
       transform: rotate(-30deg);
     }
     to {
-      transform: rotate(30deg);
+      transform: rotate(30deg) skewX(8deg);
     }
   }
   @keyframes stomp {

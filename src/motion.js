@@ -12,7 +12,7 @@ function rise(el, delay, duration = 510) {
   play(
     el,
     [
-      { clipPath: 'inset(0 0 100% 0)', translate: '0 64%', opacity: 0.2 },
+      { clipPath: 'inset(0 0 100% 0)', translate: '0 100%', opacity: 1 },
       { clipPath: 'inset(0 0 0% 0)', translate: '0 0%', opacity: 1 },
     ],
     delay,
@@ -92,7 +92,7 @@ export function enterPage(page, previous) {
           { opacity: 0, scale: '.38' },
           { opacity: 1, scale: '1' },
         ],
-        250 + 85 * i,
+        250 + 85 * (i % 5),
         365,
       )
     })
@@ -115,7 +115,7 @@ export function enterPage(page, previous) {
       .forEach((el, i) => flash(el, previous === 'tutorial' ? 230 + i * 54 : 1360 + i * 64))
   }
   if (page === 'about') {
-    rise($('.big h2'), 930, 690)
+    rise($('.big h2'), 1020, 490)
     rise($('.big .jp'), 1420)
     document.querySelectorAll('.english p').forEach((p, i) => revealLines(p, 1090 + i * 186))
     document.querySelectorAll('.translation p').forEach((p, i) => revealLines(p, 1450 + i * 174))
@@ -134,7 +134,7 @@ export function exitWork() {
   const anim = outgoing.animate(
     [
       { opacity: 1, translate: '0px 0px' },
-      { opacity: 0, translate: '26px 0px' },
+      { opacity: 0, translate: '0px 0px' },
     ],
     { duration: 245, easing: 'ease-in' },
   )
@@ -142,7 +142,7 @@ export function exitWork() {
 }
 export function enterWork(first) {
   const title = $('.project')
-  const delay = first ? 670 : 920
+  const delay = first ? 670 : 1020
   play(
     title,
     [

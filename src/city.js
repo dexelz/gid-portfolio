@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { ad, billboard, marquee, random, towerAd, windowMap } from './signs.js'
+import { district } from './district.js'
 import { reel } from './reel.js'
 import { projects } from './portfolio.js'
 
@@ -81,8 +82,8 @@ export async function makeCity(scene, renderer) {
     place(scene, box, casing, angle, radius + 0.28, y, width + 0.27, height + 0.34, 0.5)
     panels.push({ angle, radius, width, y, display })
   }
-  place(scene, box, casing, 0, 51.2, 15, 16.9, 6.42, 0.51)
-  place(scene, plane, mainSign, 0, 50.9, 15, 16.5, 6.05)
+  place(scene, box, casing, 0, 53.2, 15.55, 17.45, 6.68, 0.51)
+  place(scene, plane, mainSign, 0, 52.9, 15.55, 17.15, 6.34)
   for (const s of [-1, 1]) {
     place(scene, box, metal, s * 0.14, 50, 12, 0.14, 9, 0.21)
     place(scene, box, facades[2], s * 0.25, 56, 6.7, 6, 13.4, 7)
@@ -116,39 +117,7 @@ export async function makeCity(scene, renderer) {
     back.rotation.copy(display.rotation)
     back.translateZ(-0.36)
   }
-  // An uneven stepped profile keeps the signs from reading as a flat wall.
-  place(scene, box, facades[1], -0.181, 64, 15, 12, 30, 9)
-  place(scene, box, facades[2], -0.209, 67, 16.3, 5, 32.6, 10)
-  sign(-0.261, 58, 8, 2.95, 8.33, 10, 0.37)
-  sign(-0.396, 53, 6.56, 3.6, 10.18, 7, 0.94)
-  sign(-0.39, 56, 14, 7, 3.04, 9, 0.78)
-  sign(-0.496, 54, 16.5, 6.7, 2.9, 6, 0.87)
-  sign(-0.478, 46, 2.95, 6.62, 2.85, 5, -0.35)
-  sign(-0.194, 59, 21.5, 10.36, 20.14, 15, 0.18)
-  sign(-0.229, 47, 5.35, 3.98, 7.63, 16, 0.21)
-  sign(-0.176, 56, 16.3, 4, 1.65, 14)
-  sign(-0.195, 51, 5, 1.22, 7.85, 3)
-  sign(0.23, 52, 4.87, 2.22, 7.24, 13, -0.34)
-  sign(0.32, 53, 8.2, 7.2, 3.02, 1, -0.28)
-  sign(0.397, 53, 5.65, 9.3, 4.05, 8, 0.35)
-  sign(0.379, 53, 2.1, 10.14, 3.51, 12, 0.32)
-  sign(0.415, 54, 10.2, 2.4, 8.6, 3, -0.67)
-  sign(0.475, 48, 7.4, 2.8, 10.62, 0, -0.79)
-  sign(0.55, 48, 3.52, 6.32, 2.65, 4, -0.14)
-  sign(0.514, 56, 11.42, 7.7, 13.47, 16, -0.76)
-  // Break up the silhouettes and keep a second layer visible at running speed.
-  sign(0.283, 51, 3.98, 3.14, 7.56, 18, -0.21)
-  sign(0.331, 51, 3.32, 1.9, 6.12, 19, -0.21)
-  sign(0.39, 50, 2.4, 4.78, 4.32, 18, 0.27)
-  sign(0.467, 47, 5.48, 2.34, 8.34, 17, -0.41)
-  sign(0.509, 54, 16.9, 5.71, 3.65, 14, -0.27)
-  sign(0.7, 53, 5.3, 4.1, 11, 17, -0.72)
-  sign(-0.302, 51, 3.9, 3.02, 7.75, 19, 0.57)
-  sign(-0.296, 58, 14, 1.73, 6.13, 2, 0.75)
-  sign(-0.369, 56, 10.72, 2.04, 8, 17, 0.57)
-  sign(-0.621, 50, 2.5, 4.68, 6.92, 13, 0.44)
-  sign(-0.663, 54, 11.2, 5.1, 6.7, 17, 0.79)
-  sign(0.91, 54, 13.2, 3.22, 9.3, 7, -0.26)
+  const front = district(scene, images)
   for (let i = 0; i < 32; i++) {
     const a = 1.09 + i * 0.131
     const index = Math.floor(rand() * signs.length)
@@ -196,7 +165,7 @@ export async function makeCity(scene, renderer) {
   drone.add(eye)
   const chevrons = []
   for (const s of [-1, 1]) {
-    const bar = new T.Mesh(new T.BoxGeometry(0.091, 0.39, 0.066), led)
+    const bar = new T.Mesh(new T.BoxGeometry(0.048, 0.32, 0.056), led)
     bar.position.set(s * 0.118, -0.645, 0)
     bar.rotation.z = -s * 0.69
     drone.add(bar)
@@ -253,13 +222,14 @@ export async function makeCity(scene, renderer) {
     const tutorial = page === 'tutorial'
     const works = page === 'works'
     const fade = tutorial ? 0 : reduced ? 1 : works ? 1 : T.MathUtils.smoothstep(elapsed, 0, 0.27)
+    front(t, fade, blend)
     wires.visible = !tutorial
     metal.color.setScalar(0.012 * fade)
     casing.color.setScalar(0.004 * fade)
-    panorama.material.color.setRGB(0.054, 0.061, 0.092).multiplyScalar(fade * (1 - blend * 0.94))
-    facades.forEach((m) => m.color.setScalar(0.32 * fade * (1 - blend * 0.8)))
+    panorama.material.color.setRGB(0.009, 0.012, 0.016).multiplyScalar(fade * (1 - blend * 0.94))
+    facades.forEach((m) => m.color.setScalar(0.065 * fade * (1 - blend * 0.8)))
     for (const [i, material] of signs.entries()) {
-      const edge = i === 4 || i === 5 || i === 14 || i === 17
+      const edge = i === 4 || i === 5
       const burst = !reduced && Math.cos(t * 2.64 + i * 3.571) > 0.975
       const amount = (edge ? 0.16 + 0.84 * fade : fade) * (1 - 0.974 * blend)
       material.color.copy(standard[i]).multiplyScalar(amount * (burst ? 0.34 : i === 15 ? 1.18 : 1.75))
@@ -277,13 +247,14 @@ export async function makeCity(scene, renderer) {
     flares.instanceMatrix.needsUpdate = true
     panels[0].display.userData.target = focus
     screen.update(t, focus, fade * (1 - 0.24 * blend), reduced)
-    drone.visible = !tutorial
+    drone.visible = !tutorial && (!works || innerWidth > innerHeight * 0.74)
+    dust.visible = !tutorial
     core.color.setRGB(13, 2.9, 3).lerp(led.color, blend)
     blink.color.copy(core.color)
-    if (works) drone.position.set(-9.35, 10.1, -37.4)
-    else drone.position.set(-11.1 + 0.36 * Math.sin(t * 0.43), 9.35 + 0.21 * Math.cos(t * 1.45), -23)
-    drone.scale.setScalar(works ? 1.26 : 1.88)
-    second.visible = works || Math.sin(t * 0.68) > 0.74
+    if (works) drone.position.set(-9.22, 10.18, -37.4)
+    else drone.position.set(-10.95 + 0.28 * Math.sin(t * 0.43), 8.86 + 0.16 * Math.cos(t * 1.45), -23)
+    drone.scale.setScalar(works ? 1.34 : 1.88)
+    second.visible = works || Math.sin(t * 0.49) > 0.95
     for (const [i, part] of drone.children.entries())
       if (i >= 4 && part !== second) part.visible = second.visible
     eye.scale.y = second.scale.y = 1 - 0.92 * Math.pow(Math.max(Math.sin(t * 1.5), 0), 116)
@@ -292,14 +263,14 @@ export async function makeCity(scene, renderer) {
     dust.position.y = 0.35 * Math.sin(t * 0.51)
     for (const [i, panel] of panels.entries()) {
       if (!i) continue
-      const idle = 0.15 * fade
+      const idle = 0.036 * fade
       const strength = idle + (i === focus ? 0.76 - idle : -idle * 0.65) * blend
       const uniforms = panel.display.material.uniforms
       uniforms.intensity.value = strength * (1 + 0.025 * Math.sin(t * 2.7 + i))
       uniforms.time.value = t + i * 3.4
       uniforms.focus.value = i === focus ? blend : 0
     }
-    mainSign.color.setScalar(fade * (3.52 + 0.32 * Math.sin(t * 2.5)) * (1 - blend * 0.26))
+    mainSign.color.setScalar(fade * (2.68 + 0.24 * Math.sin(t * 2.5)) * (1 + blend * 0.16))
   }
   return { panels, drone, animate }
 }

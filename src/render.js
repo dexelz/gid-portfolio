@@ -59,16 +59,18 @@ export function createPipeline(canvas, scene, camera) {
         float w=noise(p*vec2(.5,2.1));
         float m=noise(p*vec2(4.,38.)-vec2(time*.1,0.));
         float rain=noise(p*vec2(.8,8.)-vec2(.2,.52)*time);
-        uv+=vec2(m-.5, r-.5)*(.001+.015*smoothstep(.29,.83,w)) + vec2(.003,.007)*(w-.5)+vec2(.001,.006)*(rain-.5);
+        float ripple=smoothstep(.25,.78,w)*smoothstep(.0,.68,rain);
+        uv+=vec2(m-.5, r-.5)*(.0005+.006*ripple) + vec2(.001,.003)*(w-.5)+vec2(.0006,.002)*(rain-.5);
         // Vary the roughness across the plaza to break up long reflections.
-        float roughness=.13+.87*w+.54*r;
+        float roughness=.24+.54*w+.47*r;
         vec3 reflected=textureLod(reflection,uv,roughness).rgb;
         reflected=mix(reflected,textureLod(reflection,uv,3.8).rgb,.15);
         vec2 grid=abs(fract(p/3.5-.5)-.5)/max(fwidth(p/3.5),vec2(.0001));
         float seam=(1.-smoothstep(.0,.75,min(grid.x,grid.y)))*(1.-smoothstep(10.,28.,dist));
         vec3 base=vec3(.001,.001,.002)+vec3(.0015,.002,.003)*w;
-        float patchiness=mix(.18,1.,smoothstep(.0,.69,w*.6+rain*.4));
-        vec3 col=base + reflected*vec3(.39,.40,.65)*(.51+.63*r)*patchiness;
+        float patchiness=mix(.47,1.,smoothstep(.05,.81,w*.6+rain*.4));
+        vec3 col=base + reflected*vec3(.4,.36,.71)*(.83+.29*r)*patchiness;
+        col.gb += vec2(.15,.31)*max(0.,col.r-col.b)*smoothstep(.085,.67,col.r);
         col*=1.-night*.51;
         col*=1.-.33*seam;
         col*=1.-.84*exp(-dot(p-contact.xz,p-contact.xz)*3.1)/(1.+contact.y*3.);
@@ -91,9 +93,13 @@ export function createPipeline(canvas, scene, camera) {
       uniform float time;
       varying vec2 vUv;
       vec3 blur(vec2 p,float lod){
-        vec2 d=exp2(lod)*.45/resolution;
-        return .25*(textureLod(frame,p+d,lod).rgb+textureLod(frame,p-d,lod).rgb+
-          textureLod(frame,p+vec2(d.x,-d.y),lod).rgb+textureLod(frame,p+vec2(-d.x,d.y),lod).rgb);
+        vec2 d=exp2(lod)*.72/resolution;
+        vec3 v=textureLod(frame,p,lod).rgb*4.;
+        v+=2.*(textureLod(frame,p+vec2(d.x,0.),lod).rgb+textureLod(frame,p-vec2(d.x,0.),lod).rgb+
+          textureLod(frame,p+vec2(0.,d.y),lod).rgb+textureLod(frame,p-vec2(0.,d.y),lod).rgb);
+        v+=textureLod(frame,p+d,lod).rgb+textureLod(frame,p-d,lod).rgb+
+          textureLod(frame,p+vec2(d.x,-d.y),lod).rgb+textureLod(frame,p+vec2(-d.x,d.y),lod).rgb;
+        return v/16.;
       }
       void main(){
         vec2 p=vUv,q=p-.5;
@@ -102,14 +108,14 @@ export function createPipeline(canvas, scene, camera) {
         vec3 c=textureLod(frame,p,.0).rgb;
         c.r=textureLod(frame,p+shift,.0).r;
         c.b=textureLod(frame,p-shift,.0).b;
-        vec3 glow=.11*blur(p,2.1+scale)+.27*blur(p,4.+scale)+.39*blur(p,5.6+scale);
-        float neon=smoothstep(.022,.24,glow.r-glow.b);
-        glow.gb*=1.-.98*neon;
-        glow.r*=1.-.76*neon;
-        c+=max(vec3(0.),glow-.008);
-        c+=vec3(.011,.0105,.0095);
+        vec3 glow=.14*blur(p,2.1+scale)+.29*blur(p,4.+scale)+.37*blur(p,5.6+scale);
+        float red=max(0.,glow.r-glow.b);
+        glow.gb*=.11+.89/(1.+12.*red);
+        glow.r*=.43+.57/(1.+6.*red);
+        c+=glow*smoothstep(vec3(.002),vec3(.04),glow);
+        c+=vec3(.013,.0125,.0118);
         c=pow(max(c,vec3(0.)),vec3(.4545));
-        float vignette=1.-.86*smoothstep(.04,.36,dot(q,q));
+        float vignette=1.-.93*smoothstep(.042,.326,dot(q,q));
         c=mix(vec3(.091,.088,.09),c,vignette);
         float grain=fract(52.982*fract(dot(gl_FragCoord.xy+floor(time*18.),vec2(.06711,.005837))));
         gl_FragColor=vec4(c+(grain-.5)*.012,1.);
@@ -123,21 +129,23 @@ export function createPipeline(canvas, scene, camera) {
     resolution.set(Math.round(w * ratio), Math.round(h * ratio))
     renderer.setSize(resolution.x, resolution.y, false)
     color.setSize(resolution.x, resolution.y)
-    mirror.setSize(Math.round(resolution.x * 0.69), Math.round(resolution.y * 0.69))
+    mirror.setSize(Math.round(resolution.x * 0.8), Math.round(resolution.y * 0.8))
     camera.aspect = w / h
     camera.updateProjectionMatrix()
   }
-  function draw(t, player, tutorial = false) {
+  function draw(t, player, tutorial = false, about = false) {
     time.value = t
     floor.material.uniforms.night.value = tutorial ? 1 : 0
     floor.material.uniforms.contact.value.copy(player)
-    reflected.copy(camera)
-    reflected.position.y *= -1
-    reflected.rotation.x *= -1
     floor.visible = false
-    renderer.setRenderTarget(mirror)
-    renderer.render(scene, reflected)
-    floor.visible = true
+    if (!about) {
+      reflected.copy(camera)
+      reflected.position.y *= -1
+      reflected.rotation.x *= -1
+      renderer.setRenderTarget(mirror)
+      renderer.render(scene, reflected)
+      floor.visible = true
+    }
     renderer.setRenderTarget(color)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)
